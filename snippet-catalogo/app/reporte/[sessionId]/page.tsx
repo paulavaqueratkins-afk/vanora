@@ -1,10 +1,11 @@
+import {connection} from "next/server";
 import {notFound} from "next/navigation";
 import {APP_VERSION} from "../../../config/experimento";
 import {rpc,type Datos} from "../../../lib/db";
 import {metricas,segundos} from "../../../lib/metricas";
 import {TablaMetricas} from "../../tablametricas";
-export const dynamic="force-dynamic";
 export default async function Reporte({params}:{params:Promise<{sessionId:string}>}){
+  await connection();
   const {sessionId}=await params;
   if(!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(sessionId))notFound();
   const datos=await rpc<Datos>("reportes_catalogo",{p_version:APP_VERSION,p_id:sessionId}).catch(()=>null);
